@@ -16,6 +16,10 @@ User-agent: Applebot-Extended
 User-agent: Bytespider
 User-agent: Meta-ExternalAgent
 User-agent: ShapBot
+User-agent: meta-webindexer
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: Baiduspider
 Disallow: /
 
 # Everyone else (Google, Bing, etc.)

@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 import { defineConfig } from "vite";
 import compression from "vite-plugin-compression";
+import { visualizer } from "rollup-plugin-visualizer";
 
 const SITE_URL = "https://sniperindia.com";
 
@@ -69,6 +70,7 @@ const routesWithPriority: { url: string; priority: number; changefreq: string }[
 export default defineConfig({
   plugins: [
     react(),
+    visualizer({ filename: "stats.html", gzipSize: true, brotliSize: true }),
 
     // Auto-generates /sitemap.xml with per-route priorities on every build
     // sitemap({

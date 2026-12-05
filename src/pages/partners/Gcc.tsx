@@ -56,6 +56,7 @@ import engineering from "@/assets/engineering.jpg";
 import Ecommerce from "@/assets/Ecommerce.jpg";
 import Banking from "@/assets/Banking.jpg";
 import happy_customers from "@/assets/happy_customer.jpg";
+import applelogo from "@/assets/Apple_business_partner_blk.webp";
 import azure from "@/assets/azure.png";
 import jamf from "@/assets/jamf.svg";
 import poly from "@/assets/poly.svg";
@@ -1036,6 +1037,7 @@ interface Partner {
   src: string;
   industry: string;
   technology: string;
+  logoClass?: string;
 }
 
 const PARTNERS: Partner[] = [
@@ -1050,7 +1052,7 @@ const PARTNERS: Partner[] = [
   { name: "Jamf", src: jamf, industry: "Digital Workplace", technology: "Device Management" },
   { name: "Logitech", src: "https://upload.wikimedia.org/wikipedia/commons/1/17/Logitech_logo.svg", industry: "Digital Workplace", technology: "Collaboration" },
   { name: "Poly", src: poly, industry: "Digital Workplace", technology: "Collaboration" },
-  { name: "Apple", src: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg", industry: "Digital Workplace", technology: "Devices" },
+  { name: "Apple", src: applelogo, industry: "Digital Workplace", technology: "Devices", logoClass: "h-14 w-28 object-contain sm:h-16 sm:w-32 lg:h-15 lg:w-30", },
   { name: "Autodesk", src: "https://upload.wikimedia.org/wikipedia/commons/4/41/Autodesk_Logo_2021.svg", industry: "Software", technology: "Design & Engineering" },
   { name: "Adobe", src: "https://upload.wikimedia.org/wikipedia/commons/9/90/Adobe_Corporate_wordmark.svg", industry: "Software", technology: "Creative & Productivity" },
   { name: "Unity", src: unity, industry: "Software", technology: "3D & Simulation" },
@@ -1062,10 +1064,14 @@ const PartnerCard = ({ partner }: { partner: Partner }) => (
     <img
       src={partner.src}
       alt={partner.name}
-      className="h-7 w-20 object-contain sm:h-8 sm:w-24 lg:h-9 lg:w-28"
+      className={
+        partner.logoClass ??
+        "h-7 w-20 object-contain sm:h-8 sm:w-24 lg:h-9 lg:w-28"
+      }
     />
     {/* mono micro-label — hidden until hover so the grid stays clean at
         rest but still reads as a spec sheet, not a plain logo wall. */}
+        
     <span
       className="absolute inset-x-2 bottom-2 truncate text-center font-mono text-[9px] uppercase leading-none tracking-[0.06em] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       style={{ color: MUTE }}
