@@ -1,345 +1,186 @@
-import {
-  FiMail,
-  FiPhone,
-  FiMapPin,
-} from "react-icons/fi";
-
-import {
-  FaLinkedinIn,
-  FaFacebookF,
-  FaInstagram,
-  FaYoutube,
-} from "react-icons/fa";
-
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { FiMail, FiPhone, FiMapPin } from "react-icons/fi";
+import { FaLinkedinIn, FaFacebookF, FaInstagram, FaYoutube } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
-import sniper from "@/assets/sniper-logo-black.png";
 import { openCookieSettings } from "@/lib/consent";
 
-const quickLinks = [
+// Same width and side padding as Navbar.tsx, so the edges line up.
+const CONTAINER = "mx-auto w-full max-w-[106rem] px-[clamp(1rem,0.5rem_+_2.6vw,4rem)]";
+
+// Same roll button motion as Navbar.tsx.
+const EASE = "cubic-bezier(.22,.7,.18,1)";
+const rb = (inner: string, decl: string) =>
+  `@media (hover:hover){.sf-rb:hover${inner}{${decl}}}.sf-rb:focus-visible${inner}{${decl}}.sf-rb:active${inner}{${decl}}`;
+
+const CSS =
+  `.sf-rb{position:relative;isolation:isolate;overflow:hidden;cursor:pointer;background-color:#D7232A;color:#fff;white-space:nowrap;-webkit-tap-highlight-color:transparent}` +
+  `.sf-rb-fill{position:absolute;z-index:0;left:-10%;top:100%;width:120%;height:190%;border-radius:50%;background:#202020;transform:translate3d(0,0,0);transition:transform .8s cubic-bezier(.5,0,.12,1);pointer-events:none;will-change:transform}` +
+  `.sf-rb-roll{position:relative;z-index:1;display:inline-block;overflow:hidden;line-height:1.3}` +
+  `.sf-rb-t,.sf-rb-t2{display:block;transition:transform .55s ${EASE}}` +
+  `.sf-rb-t2{position:absolute;left:0;top:0;transform:translateY(120%);transition-delay:.04s}` +
+  rb(" .sf-rb-fill", "transform:translate3d(0,-85%,0)") + rb(" .sf-rb-t", "transform:translateY(-120%)") + rb(" .sf-rb-t2", "transform:translateY(0)") +
+  `@media (prefers-reduced-motion:reduce){.sf-rb-fill,.sf-rb-t,.sf-rb-t2{transition-duration:.01ms!important;transition-delay:0s!important}}`;
+
+interface FooterLink { name: string; href: string; badge?: string }
+
+const quickLinks: FooterLink[] = [
   { name: "Home", href: "/" },
-  { name: "Blog", href: "https://blog.sniperindia.com/" },
-  { name: "Contact Us", href: "/contact" },
-  { name: "Solutions", href: "/Solutions" },
-  { name: "Partners", href: "/Partners" },
+  { name: "About us", href: "/about" },
+  { name: "Solutions", href: "/solutions" },
+  { name: "Partners", href: "/partners" },
   { name: "Industries", href: "/industries" },
   { name: "Careers", href: "/careers", badge: "We're Hiring" },
+  { name: "Resources", href: "/resources" },
+  { name: "Newsroom", href: "/newsroom" },
+  { name: "Milestones", href: "/milestones" },
+  { name: "Events", href: "/events" },
+  { name: "TCO calculator", href: "/tco-calculator" },
+  { name: "Blog", href: "https://blog.sniperindia.com/" },
+  { name: "GCC", href: "/gcc" },
+  { name: "Contact Us", href: "/contact" },
   { name: "Privacy Policy", href: "/privacy" },
 ];
 
-const solutionsLinks = [
-  { name: "AV Solutions", href: "/solutions/av-solutions" },
-  { name: "Cloud Solutions", href: "/solutions/clould-solutions" },
-  { name: "Device Deployment & MDM", href: "/solutions/device-deployment-mdm" },
-  { name: "Gifting Solution", href: "/solutions/gifting-solution" },
-  { name: "IT Asset Disposal", href: "/solutions/it-asset-disposal" },
-  { name: "HR Solutions", href: "/solutions/hr-solutions" },
-  { name: "IT Consulting Services", href: "/solutions/it-consulting" },
-  { name: "Managed IT Services", href: "/solutions/managed-it-services" },
-  { name: "Payment Services", href: "/solutions/payment-services" },
-  { name: "IT Infrastructure Solutions", href: "/solutions/it-infrastructure" },
-  { name: "Networking Solutions", href: "/solutions/networking-solutions" },
-];
+const toLinks = (base: string, rows: string[][]): FooterLink[] =>
+  rows.map(([name, slug]) => ({ name, href: `${base}/${slug}` }));
 
-const partnersLinks = [
-  { name: "Apple", href: "/partners/apple" },
-  { name: "Nvidia", href: "/partners/nvidia" },
-  { name: "Microsoft", href: "/partners/microsoft" },
-  { name: "Lenovo", href: "/partners/lenovo" },
-  { name: "Autodesk", href: "/partners/autodesk" },
-  { name: "Adobe", href: "/partners/adobe" },
-  { name: "Samsung", href: "/partners/samsung" },
-  { name: "HP", href: "/partners/hp" },
-  { name: "Unity", href: "/partners/unity" },
-  { name: "JAMF", href: "/partners/jamf" },
-  { name: "Unreal Engine", href: "/partners/unreal-engine" },
-  { name: "Logitech", href: "/partners/logitech" },
-  { name: "Cisco", href: "/partners/cisco" },
-  { name: "Asus", href: "/partners/asus" },
-  { name: "Yubico", href: "/partners/yubico" },
-  { name: "Dell", href: "/partners/dell" },
-  { name: "Acer", href: "/partners/acer" },
-];
+const solutionsLinks = toLinks("/solutions", [
+  ["AV Solutions", "av-solutions"], ["Cloud Solutions", "clould-solutions"], ["Device Deployment & MDM", "device-deployment-mdm"],
+  ["Gifting Solution", "gifting-solution"], ["IT Asset Disposal", "it-asset-disposal"], ["HR Solutions", "hr-solutions"],
+  ["IT Consulting Services", "it-consulting"], ["Managed IT Services", "managed-it-services"], ["Payment Services", "payment-services"],
+  ["IT Infrastructure Solutions", "it-infrastructure"], ["Networking Solutions", "networking-solutions"],
+]);
 
-const industriesLinks = [
-  { name: "AEC", href: "/industries/aec" },
-  { name: "Media & Entertainment", href: "/industries/media-and-entertainment" },
-  { name: "AR / VR / MR / XR", href: "/industries/ar-vr-mr-xr" },
-  { name: "Government Sector", href: "/industries/government" },
-  { name: "IT / ITES / Infrastructure", href: "/industries/it-ites-infra" },
-  { name: "Healthcare & Pharma", href: "/industries/healthcare-pharma" },
-  { name: "Manufacturing & Automotive", href: "/industries/manufacturing-automotive" },
-  { name: "Education", href: "/industries/Education" },
-];
+const partnersLinks = toLinks("/partners", [
+  ["Apple", "apple"], ["Nvidia", "nvidia"], ["Microsoft", "microsoft"], ["Lenovo", "lenovo"], ["Autodesk", "autodesk"],
+  ["Adobe", "adobe"], ["Samsung", "samsung"], ["HP", "hp"], ["Unity", "unity"], ["JAMF", "jamf"],
+  ["Unreal Engine", "unreal-engine"], ["Logitech", "logitech"], ["Cisco", "cisco"], ["Asus", "asus"], ["Yubico", "yubico"],
+  ["Dell", "dell"], ["Acer", "acer"],
+]);
 
-const locations = [
-  "Chennai",
-  "Bangalore",
-  "Hyderabad",
-  "Coimbatore",
-  "Kochi",
-  "Gurugram",
-  "Vijayawada",
-];
+const industriesLinks = toLinks("/industries", [
+  ["AEC", "aec"], ["Media & Entertainment", "media-and-entertainment"], ["AR / VR / MR / XR", "ar-vr-mr-xr"],
+  ["Government Sector", "government"], ["IT / ITES / Infrastructure", "it-ites-infra"], ["Healthcare & Pharma", "healthcare-pharma"],
+  ["Manufacturing & Automotive", "manufacturing-automotive"], ["Education", "education"],
+]);
 
-const legalLinks = [
+const locations = ["Chennai", "Bangalore", "Hyderabad", "Coimbatore", "Kochi", "Gurugram", "Vijayawada"];
+
+const legalLinks: FooterLink[] = [
   { name: "Privacy Policy", href: "/privacy" },
   { name: "Terms of Service", href: "/terms" },
   // /cookie-policy has no route, so point at the Cookies section of the Privacy page
   { name: "Cookie Policy", href: "/privacy#pp-3" },
 ];
 
-// Small badge used for "New" / "We're Hiring" style tags
-const Badge = ({ children }) => (
-  <span className="ml-2 inline-flex items-center rounded-full bg-red-500 px-2.5 py-1 text-[10px] font-regular leading-none tracking-wide text-white">
-    {children}
-  </span>
-);
+const socials = [
+  { name: "LinkedIn", Icon: FaLinkedinIn, hover: "hover:bg-[#0077B5]", href: "https://www.linkedin.com/company/sniper-systems-solutions-pvt-ltd" },
+  { name: "Facebook", Icon: FaFacebookF, hover: "hover:bg-[#1877F2]", href: "https://www.facebook.com/snipersystemsandsolution/" },
+  { name: "Instagram", Icon: FaInstagram, hover: "hover:bg-gradient-to-br hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF]", href: "https://www.instagram.com/sniperindia/" },
+  { name: "X", Icon: FaXTwitter, hover: "hover:bg-black", href: "https://x.com/_sniperindia" },
+  { name: "YouTube", Icon: FaYoutube, hover: "hover:bg-[#FF0000]", href: "https://www.youtube.com/@Snipersystemsandsolutions" },
+];
 
-// Reusable footer link column
-const LinkColumn = ({ title, links }) => (
+/** Site pages use the router; outside links and #anchors use a normal link. */
+function SmartLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+  if (href.startsWith("http")) return <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>;
+  if (href.includes("#")) return <a href={href} className={className}>{children}</a>;
+  return <Link to={href} className={className}>{children}</Link>;
+}
+
+const LinkColumn = ({ title, links }: { title: string; links: FooterLink[] }) => (
   <div>
-    <h3 className="text-base font-medium mb-5 text-stone-900">{title}</h3>
-    <ul className="space-y-3.5">
+    <h3 className="mb-5 text-base font-medium text-stone-900">{title}</h3>
+    <ul>
       {links.map((link) => (
-        <li key={link.href}>
-          <a
-            href={link.href}
-            className={`inline-flex items-center text-sm transition-colors ${link.active
-                ? "text-red-500 hover:text-red-600"
-                : "text-stone-600 hover:text-red-600"
-              }`}
-          >
+        <li key={link.href} className="mb-3.5">
+          <SmartLink href={link.href} className="inline-flex flex-wrap items-center gap-x-2 text-sm text-stone-600 transition-colors hover:text-red-600">
             {link.name}
-            {link.badge && <Badge>{link.badge}</Badge>}
-          </a>
+            {link.badge && <span className="rounded-full bg-red-500 px-2.5 py-1 text-[10px] leading-none text-white">{link.badge}</span>}
+          </SmartLink>
         </li>
       ))}
     </ul>
   </div>
 );
 
-// Sniper wordmark logo — using the real asset from /assets.
-// If logo.png lives under src/assets and needs to be bundled (Vite/CRA/webpack),
-// use `import logo from "../assets/logo.png";` at the top of the file and
-// swap the src below to src={logo}.
-const SniperLogo = () => (
-  <a href="/" aria-label="Sniper Systems & Solutions" className="inline-flex items-center">
-    <img
-      src={sniper}
-      alt="Sniper"
-      className="h-16 w-auto"
-    />
-  </a>
+const ICON_BOX = "flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-stone-200 text-lg text-stone-700 transition-colors group-hover:bg-red-500 group-hover:text-white";
+
+const ContactRow = ({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) => (
+  <>
+    <span className={ICON_BOX}>{icon}</span>
+    <span className="min-w-0">
+      <span className="block text-sm text-stone-500">{label}</span>
+      <span className="block break-words text-[15px] leading-6 text-stone-800">{children}</span>
+    </span>
+  </>
 );
 
-export const Footer = () => {
-  return (
-    <footer className="bg-stone-50 text-stone-800 rounded-t-[32px] border-t border-stone-200 shadow-[0_-12px_30px_-12px_rgba(0,0,0,0.12)]">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-8 md:px-10 lg:px-14 xl:px-16 2xl:px-20 py-14 lg:py-16">
-        {/* Top Section — CTA + 5 link columns */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[380px_repeat(4,1fr)] gap-y-12 gap-x-8 xl:gap-x-10 2xl:gap-x-12 mb-14">
-          {/* CTA */}
-          <div className="max-w-[360px]">
-            <h2 className="text-[26px] md:text-[28px] lg:text-[30px] font-semibold leading-[1.2] tracking-tighter mb-4 text-stone-900 whitespace-nowrap">
-              Stay Connected to
-              <br />
-              the future of Enterprise IT
-            </h2>
-            <p className="text-sm leading-6 tracking-tight text-stone-500 mb-6 max-w-xs">
-              Crafted with creativity &amp; passion, let&rsquo;s stay connected and reach out
-              each other
-            </p>
-            <a
-              href="/contact"
-              className="group relative inline-flex items-center gap-3 rounded-full bg-stone-900 text-stone-50 pl-2 pr-5 py-2 overflow-hidden hover:bg-red-600 transition-colors duration-300 hover:animate-btn-bounce"
-            >
-              {/* Arrow circle — horizontal slide, left to right */}
-              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-50 text-stone-900 overflow-hidden">
-                <svg
-                  className="absolute h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-6"
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                >
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-                <svg
-                  className="absolute h-4 w-4 -translate-x-6 transition-transform duration-300 ease-out group-hover:translate-x-0"
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                >
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
+export const Footer = () => (
+  <footer className="rounded-t-[32px] border-t border-stone-200 bg-stone-50 text-stone-800 shadow-[0_-12px_30px_-12px_rgba(0,0,0,0.12)]">
+    <style dangerouslySetInnerHTML={{ __html: CSS }} />
+    <div className={`${CONTAINER} py-14 lg:py-16`}>
+      <div className="mb-14 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[minmax(20rem,1.8fr)_1fr_1.2fr_1fr_1.2fr]">
+        <div className="sm:col-span-2 lg:col-span-4 xl:col-span-1">
+          <h2 className="mb-4 text-[26px] font-semibold leading-[1.2] tracking-tighter text-stone-900 md:text-[28px] lg:text-[30px]">
+            Stay Connected to
+            <br />
+            the future of Enterprise IT
+          </h2>
+          <p className="mb-6 max-w-xs text-sm leading-6 tracking-tight text-stone-500">
+            Crafted with creativity &amp; passion, let&rsquo;s stay connected and reach out to each other
+          </p>
+          <Link to="/contact" className="sf-rb inline-flex min-h-11 items-center justify-center rounded-full px-7 py-2.5 text-[clamp(0.875rem,0.8rem_+_0.2vw,1rem)] font-medium outline-none focus-visible:ring-2 focus-visible:ring-[#D7232A] focus-visible:ring-offset-2">
+            <span aria-hidden="true" className="sf-rb-fill" />
+            <span className="sf-rb-roll">
+              <span className="sf-rb-t">Get in Touch</span>
+              <span className="sf-rb-t2" aria-hidden="true">Get in Touch</span>
+            </span>
+          </Link>
 
-              {/* Text swap */}
-              <span className="relative h-5 overflow-hidden">
-                <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                  Get in Touch
-                </span>
-                <span className="absolute left-0 top-0 block translate-y-full transition-transform duration-300 ease-out group-hover:translate-y-0">
-                  Get in Touch
-                </span>
-              </span>
+          <h3 className="mb-6 mt-14 text-lg font-medium text-stone-900">Contact Us</h3>
+          <div className="space-y-5">
+            <a href="mailto:enquiry@sniperindia.com" className="group flex items-center gap-4">
+              <ContactRow label="Email" icon={<FiMail aria-hidden="true" />}>
+                <span className="underline underline-offset-4 group-hover:text-red-600">enquiry@sniperindia.com</span>
+              </ContactRow>
             </a>
-
-            {/* Contact Section */}
-            <div className="mt-14">
-              <h3 className="text-lg font-medium text-stone-900 mb-6">
-                Contact Us
-              </h3>
-
-              <div className="space-y-5">
-
-                {/* Email */}
-                <a
-                  href="mailto:Enquiry@sniperindia.com"
-                  className="group flex items-center gap-4"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-stone-200 transition-colors group-hover:bg-red-500">
-                    <FiMail className="text-lg text-stone-700 transition-colors group-hover:text-white" />
-                  </div>
-
-                  <div>
-                    <p className="text-sm text-stone-500">Email</p>
-                    <p className="text-[15px] text-stone-800 underline underline-offset-4 group-hover:text-red-600 transition-colors">
-                      Enquiry@sniperindia.com
-                    </p>
-                  </div>
-                </a>
-
-                {/* Phone */}
-                <a
-                  href="tel:+918939301100"
-                  className="group flex items-center gap-4"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-stone-200 transition-colors group-hover:bg-red-500">
-                    <FiPhone className="text-lg text-stone-700 transition-colors group-hover:text-white" />
-                  </div>
-
-                  <div>
-                    <p className="text-sm text-stone-500">Phone</p>
-                    <p className="text-[15px] text-stone-800 group-hover:text-red-600 transition-colors">
-                      +91 89393 01100
-                    </p>
-                  </div>
-                </a>
-
-                {/* Location — moved here from the old standalone "Our Presence" block */}
-                <div className="group flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-stone-200 transition-colors group-hover:bg-red-500">
-                    <FiMapPin className="text-lg text-stone-700 transition-colors group-hover:text-white" />
-                  </div>
-
-                  <div>
-                    <p className="text-sm text-stone-500">Location</p>
-                    <p className="text-[15px] leading-6 text-stone-800">
-                      {locations.join(" | ")}
-                    </p>
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Follow Us */}
-              <div className="mt-10">
-                <h3 className="text-lg font-medium text-stone-900 mb-5">
-                  Follow us on
-                </h3>
-
-                <div className="flex items-center gap-3">
-
-                  {/* LinkedIn */}
-                  <a
-                    href="https://www.linkedin.com/company/sniper-systems-solutions-pvt-ltd"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex h-11 w-11 items-center justify-center rounded-full bg-stone-200 transition-all duration-300 hover:-translate-y-1 hover:bg-[#0077B5]"
-                  >
-                    <FaLinkedinIn className="text-lg text-stone-600 group-hover:text-white" />
-                  </a>
-
-                  {/* Facebook */}
-                  <a
-                    href="https://www.facebook.com/snipersystemsandsolution/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex h-11 w-11 items-center justify-center rounded-full bg-stone-200 transition-all duration-300 hover:-translate-y-1 hover:bg-[#1877F2]"
-                  >
-                    <FaFacebookF className="text-lg text-stone-600 group-hover:text-white" />
-                  </a>
-
-                  {/* Instagram */}
-                  <a
-                    href="https://www.instagram.com/sniperindia/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex h-11 w-11 items-center justify-center rounded-full bg-stone-200 transition-all duration-300 hover:-translate-y-1 hover:bg-gradient-to-br hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF]"
-                  >
-                    <FaInstagram className="text-lg text-stone-600 group-hover:text-white" />
-                  </a>
-
-                  {/* Twitter / X */}
-                  <a
-                    href="https://x.com/_sniperindia"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex h-11 w-11 items-center justify-center rounded-full bg-stone-200 transition-all duration-300 hover:-translate-y-1 hover:bg-black"
-                  >
-                    <FaXTwitter className="text-lg text-stone-600 group-hover:text-white" />
-                  </a>
-
-                  {/* YouTube */}
-                  <a
-                    href="https://www.youtube.com/@Snipersystemsandsolutions"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex h-11 w-11 items-center justify-center rounded-full bg-stone-200 transition-all duration-300 hover:-translate-y-1 hover:bg-[#FF0000]"
-                  >
-                    <FaYoutube className="text-lg text-stone-600 group-hover:text-white" />
-                  </a>
-
-                </div>
-              </div>
-
-              {/* Logo — new, sits below Follow Us as requested
-              <div className="mt-10">
-                <SniperLogo />
-              </div>*/}
+            <a href="tel:+918939301100" className="group flex items-center gap-4">
+              <ContactRow label="Phone" icon={<FiPhone aria-hidden="true" />}>+91 89393 01100</ContactRow>
+            </a>
+            <div className="group flex max-w-sm items-start gap-4">
+              <ContactRow label="Location" icon={<FiMapPin aria-hidden="true" />}>{locations.join(" | ")}</ContactRow>
             </div>
           </div>
 
-          <LinkColumn title="Quick Links" links={quickLinks} />
-          <LinkColumn title="Solutions" links={solutionsLinks} />
-          <LinkColumn title="Partners" links={partnersLinks} />
-          <LinkColumn title="Industries" links={industriesLinks} />
-        </div>
-
-        {/* Bottom Section */}
-        <div className="border-t border-stone-200 pt-6">
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-            <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-stone-500">
-              {legalLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="hover:text-stone-900 transition-colors"
-                >
-                  {link.name}
-                </a>
-              ))}
-              <button
-                type="button"
-                onClick={openCookieSettings}
-                className="hover:text-stone-900 transition-colors"
-              >
-                Cookie settings
-              </button>
-            </div>
-
-            <p className="text-sm text-stone-500 whitespace-nowrap">
-              © {new Date().getFullYear()} Sniper Systems &amp; Solutions
-            </p>
+          <h3 className="mb-5 mt-10 text-lg font-medium text-stone-900">Follow us on</h3>
+          <div className="flex flex-wrap gap-3">
+            {socials.map(({ name, Icon, hover, href }) => (
+              <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} className={`flex h-11 w-11 items-center justify-center rounded-full bg-stone-200 text-lg text-stone-600 transition-all duration-300 hover:-translate-y-1 hover:text-white ${hover}`}>
+                <Icon aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </div>
+
+        <LinkColumn title="Quick Links" links={quickLinks} />
+        <LinkColumn title="Solutions" links={solutionsLinks} />
+        <LinkColumn title="Partners" links={partnersLinks} />
+        <LinkColumn title="Industries" links={industriesLinks} />
       </div>
-    </footer>
-  );
-};
+
+      <div className="flex flex-col items-start justify-between gap-6 border-t border-stone-200 pt-6 text-sm text-stone-500 lg:flex-row lg:items-center">
+        <div className="flex flex-wrap gap-x-8 gap-y-2">
+          {legalLinks.map((link) => (
+            <SmartLink key={link.href} href={link.href} className="transition-colors hover:text-stone-900">{link.name}</SmartLink>
+          ))}
+          <button type="button" onClick={openCookieSettings} className="transition-colors hover:text-stone-900">Cookie settings</button>
+        </div>
+        <p className="whitespace-nowrap">© {new Date().getFullYear()} Sniper Systems &amp; Solutions</p>
+      </div>
+    </div>
+  </footer>
+);
+
+export default Footer;
