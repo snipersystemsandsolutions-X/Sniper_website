@@ -223,6 +223,25 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     />
+    <style id="sniper-polish">
+      /* Sitewide polish: one typeface, one red, softer surfaces. Markup is unchanged. */
+      html{scroll-behavior:smooth;scroll-padding-top:80px}
+      body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;color:#1d1d1f}
+      h1,h2,h3,h4,.font-serif{font-family:Inter,sans-serif!important;letter-spacing:-.025em;text-wrap:balance}
+      h2{line-height:1.12}
+      p{text-wrap:pretty}
+      #main-header{background:rgba(255,255,255,.86)!important;backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);box-shadow:0 1px 0 rgba(0,0,0,.08)!important}
+      .shadow-md,.shadow-lg,.shadow-xl{box-shadow:0 2px 20px rgba(0,0,0,.07)!important}
+      .rounded-xl,.rounded-2xl{border-radius:20px!important}
+      .bg-gray-50,.bg-gray-100{background-color:#f5f5f7!important}
+      .bg-blue-500,.bg-blue-600{background-color:#e31922!important}
+      .bg-blue-500:hover,.bg-blue-600:hover{background-color:#b01419!important}
+      section.py-20,section.py-16{padding-top:clamp(56px,8vw,104px)!important;padding-bottom:clamp(56px,8vw,104px)!important}
+      footer{background:#1d1d1f!important;background-image:none!important}
+      img{max-width:100%;height:auto}
+      a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid rgba(227,25,34,.45);outline-offset:2px}
+      @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    </style>
   </head>
 
   <body>
@@ -519,6 +538,11 @@
                     href="Mac-Studio/max-studio.html"
                     class="block px-4 py-2 text-sm text-gray-700 hover:text-red-600"
                     >Mac Studio</a
+                  >
+                  <a
+                    href="#mac-tco"
+                    class="block px-4 py-2 text-sm text-gray-700 hover:text-red-600"
+                    >Mac TCO Tool</a
                   >
                 </div>
               </div>
@@ -3470,6 +3494,125 @@
         </div>
       </div>
     </section>
+
+    <!-- Mac vs PC TCO tool -->
+<!-- SNIPER · MAC vs PC TCO TOOL — paste anywhere inside <body>. Edit the DEFAULTS object in the script to change figures. -->
+<style>
+.tcb{--r:#e31922;--rd:#b01419;--ink:#1d1d1f;--mu:#6e6e73;--ln:#e5e7eb;--bl:#36a2eb;font-family:Inter,sans-serif;color:var(--ink);background:#fff}
+.tcb *{box-sizing:border-box}
+.tcb .w{max-width:1152px;margin:0 auto;padding:0 20px}
+.tcb .top{min-height:calc(100svh - 80px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 0}
+.tcb h2{font-size:clamp(1.8rem,3.6vw,2.7rem);font-weight:700;letter-spacing:-.025em;line-height:1.12;margin:0 0 10px}
+.tcb .lead{color:var(--mu);font-size:1.05rem;max-width:44em;margin:0 auto 22px;line-height:1.55}
+.tcb .q{font-size:1.4rem;font-weight:700;margin:0 0 14px}
+.tcb .pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tcb .pill{font:500 1rem Inter,sans-serif;min-height:46px;min-width:58px;padding:0 22px;border:0;border-radius:3px;background:#f4f4f4;color:var(--ink);cursor:pointer;transition:background .15s}
+.tcb .pill:hover{background:#e8e8e8}
+.tcb .pill[aria-pressed=true]{background:var(--r);color:#fff;font-weight:700}
+.tcb .legend{display:flex;gap:22px;justify-content:center;margin:20px 0 6px;flex-wrap:wrap}
+.tcb .lg{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:400 .85rem Inter,sans-serif;color:var(--ink);cursor:pointer;padding:4px}
+.tcb .lg i{width:30px;height:12px;border:2px solid;display:block}
+.tcb .lg[aria-pressed=false]{opacity:.4;text-decoration:line-through}
+.tcb .chart{width:100%;max-width:960px}.tcb svg{display:block;width:100%;height:auto;overflow:visible}
+.tcb .dk{background:#1b1b1b;color:#fff;display:grid;grid-template-columns:1fr 1fr;margin:0 0 20px}
+.tcb .dk>div{padding:44px clamp(24px,5vw,60px)}
+.tcb .dk>div+div{border-left:1px solid rgba(255,255,255,.7);margin:36px 0;padding-top:8px;padding-bottom:8px}
+.tcb .dk h3{font-size:1.4rem;font-weight:700;margin:0 0 22px;color:#fff}
+.tcb .dk h4{font-size:1.1rem;font-weight:700;margin:0 0 18px;color:#fff}
+.tcb .it{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tcb .it>div{display:flex;gap:16px;align-items:flex-start}
+.tcb .it svg{width:64px;flex:none;fill:none;stroke:#bdbdbd;stroke-width:1.5}
+.tcb .it b{display:block;font-size:1.4rem;line-height:1.2}.tcb .it span{font-size:1rem;font-variant-numeric:tabular-nums}
+.tcb .dk p{margin:20px 0 0;color:#fff}
+.tcb .pt{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.tcb .tw{overflow-x:auto;margin-top:48px}
+.tcb table{width:100%;min-width:640px;border-collapse:separate;border-spacing:0;font-size:.95rem}
+.tcb th,.tcb td{padding:18px 20px;text-align:left;border-bottom:1px solid var(--ln);border-left:1px solid var(--ln);vertical-align:top}
+.tcb thead th{font-size:1.4rem;color:var(--r);border-top:1px solid var(--ln);font-weight:700}
+.tcb thead th:first-child,.tcb thead th:first-child+th{border-top:0}
+.tcb thead th:first-child{border:0;background:none}
+.tcb tbody th{font-weight:700;border-left:1px solid var(--ln)}
+.tcb td:last-child,.tcb thead th:last-child{border-left:2px solid var(--r);border-right:2px solid var(--r);font-weight:700}
+.tcb thead th:last-child{border-top:2px solid var(--r)}
+.tcb tbody tr:last-child td:last-child{border-bottom:2px solid var(--r)}
+.tcb .foot{font-size:.85rem;color:var(--mu);margin:14px 0 0}
+.tcb .sw{margin:56px 0 64px;background:#1b1b1b;color:#f5f5f7;padding:clamp(28px,5vw,56px);display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.tcb .sw h3{font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.02em;margin:0 0 8px;color:#fff}.tcb .sw p{margin:0;color:#bdbdbd;max-width:38em}
+.tcb .btn{display:inline-block;background:var(--r);color:#fff;font-weight:600;padding:13px 30px;border-radius:99px;text-decoration:none}.tcb .btn:hover{background:var(--rd);color:#fff}
+.tcb :focus-visible{outline:3px solid rgba(227,25,34,.45);outline-offset:2px}
+@media(max-width:760px){.tcb .top{min-height:0}.tcb .dk{grid-template-columns:1fr}.tcb .dk>div+div{border-left:0;border-top:1px solid rgba(255,255,255,.7);margin:0 24px;padding-left:0;padding-right:0}.tcb .it,.tcb .pt{grid-template-columns:1fr}}
+</style>
+
+<section id="mac-tco" class="tcb" aria-labelledby="tcb-h">
+  <div class="w">
+    <div class="top">
+      <h2 id="tcb-h">Learn the scale of impact with Mac in your enterprise</h2>
+      <p class="lead">Compare Mac and PC costs for the number of devices your business needs, and see the financial benefit over time.</p>
+      <p class="q" id="tcb-q">How many computers are you planning to get?</p>
+      <div class="pills" id="tcb-p" role="group" aria-labelledby="tcb-q">
+        <button class="pill" data-n="all">All</button><button class="pill" data-n="10">10</button><button class="pill" data-n="50">50</button><button class="pill" data-n="100">100</button><button class="pill" data-n="300">300</button><button class="pill" data-n="500">500</button><button class="pill" data-n="1000">1000</button>
+      </div>
+      <div class="legend">
+        <button class="lg" data-s="mac" aria-pressed="true"><i style="background:#e3192299;border-color:#e31922"></i>Cost on Mac</button>
+        <button class="lg" data-s="pc" aria-pressed="true"><i style="background:#36a2eb99;border-color:#36a2eb"></i>Cost on Windows</button>
+      </div>
+      <div class="chart" id="tcb-c"><svg id="tcb-svg" role="img" aria-label="Cost comparison chart"></svg></div>
+    </div>
+
+    <div id="tcb-dk" aria-live="polite"></div>
+
+    <div class="tw"><table>
+      <thead><tr><th></th><th>PC</th><th>Mac</th></tr></thead><tbody id="tcb-b"></tbody>
+    </table></div>
+    <p class="foot">* Productivity loss is estimated at 2% of average salary per year for PC and 1% for Mac. Estimates for planning, not a quotation.</p>
+
+    <div class="sw">
+      <div><h3>Switch to Mac</h3><p>Moving from PCs? Ask our Apple specialists about trade-in and switcher offers for your team.</p></div>
+      <a class="btn" href="https://sniperindia.com/contact/">Talk to a specialist</a>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+var D={pc:{deviceCost:62000,software:8200,hwImpl:500,os:14000,mdm:2000,antivirus:500,encryption:850,deployment:1200,engineerCost:180000,perEng:300,energy:3840,productivity:12000,resale:5},
+mac:{deviceCost:78798,software:8200,hwImpl:0,os:0,mdm:3500,antivirus:0,encryption:0,deployment:0,engineerCost:250000,perEng:500,energy:1920,productivity:6000,resale:25}};
+var ALL=[300,500,1000],Y=5,S={sel:"all",vis:{mac:true,pc:true}},$=function(i){return document.getElementById(i)};
+var f=new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}),f2=new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+var m=function(v){return"₹\u00a0"+f.format(Math.round(v))},m2=function(v){return"₹\u00a0"+f2.format(v)};
+function sh(v){return v>=1e7?"₹"+(+(v/1e7).toFixed(2))+" Cr":v>=1e5?"₹"+(+(v/1e5).toFixed(1))+" L":"₹"+Math.round(v)}
+/* year 0 = 0; purchase and first-year costs land in year 1; trade-in value is deducted from year 3 */
+function calc(p,n){var once=p.deviceCost+p.os+p.hwImpl+p.deployment,yr=p.software+p.mdm+p.antivirus+p.encryption+p.energy+p.productivity,sup=Math.ceil(n/p.perEng)*p.engineerCost,s=[0];for(var i=1;i<=Y;i++)s.push(n*once+i*(n*yr+sup)-(i>=3?n*p.deviceCost*p.resale/100:0));return{s:s,t:s[Y]}}
+function nice(v){var e=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)),x=v/e;return(x<=1?1:x<=2?2:x<=2.5?2.5:x<=5?5:10)*e}
+function curve(a){var d="M"+a[0][0]+" "+a[0][1];for(var i=0;i<a.length-1;i++){var p0=a[i-1]||a[i],p1=a[i],p2=a[i+1],p3=a[i+2]||p2;d+=" C"+(p1[0]+(p2[0]-p0[0])/6)+" "+(p1[1]+(p2[1]-p0[1])/6)+" "+(p2[0]-(p3[0]-p1[0])/6)+" "+(p2[1]-(p3[1]-p1[1])/6)+" "+p2[0]+" "+p2[1]}return d}
+function chart(){
+ var n=S.sel==="all"?1000:+S.sel,W=Math.max(300,$("tcb-c").clientWidth),sm=W<520,H=sm?280:380,L=sm?72:96,Rr=16,T=34,B=52;
+ var P=calc(D.pc,n).s,M=calc(D.mac,n).s,vals=[].concat(S.vis.pc?P:[],S.vis.mac?M:[],[1]),mx=nice(Math.max.apply(null,vals)),o="";
+ var X=function(i){return L+(W-L-Rr)*i/Y},Yy=function(v){return T+(H-T-B)*(1-v/mx)},xl=["0","1st","2nd","3rd","4th","5th"];
+ o+='<text x="'+(W/2)+'" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#555">TCO for '+f.format(n)+' Devices</text>';
+ for(var g=0;g<=5;g++){var y=Yy(mx*g/5);o+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="#e8e8e8"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#444">'+(g?sh(mx*g/5):"0")+"</text>"}
+ xl.forEach(function(t,i){o+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#e8e8e8"/><text x="'+X(i)+'" y="'+(H-B+18)+'" text-anchor="middle" font-size="11" fill="#444">'+t+"</text>"});
+ o+='<text x="'+((L+W-Rr)/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="#222">Time (in Years)</text><text transform="translate(14 '+((T+H-B)/2)+') rotate(-90)" text-anchor="middle" font-size="11" fill="#222">Cost (in ₹)</text>';
+ [["pc",P,"#36a2eb","Windows"],["mac",M,"#e31922","Mac"]].forEach(function(s){if(!S.vis[s[0]])return;
+  o+='<path d="'+curve(s[1].map(function(v,i){return[X(i),Yy(v)]}))+'" fill="none" stroke="'+s[2]+'" stroke-width="3"/>';
+  s[1].forEach(function(v,i){o+='<circle cx="'+X(i)+'" cy="'+Yy(v)+'" r="4.5" fill="'+s[2]+'"><title>'+s[3]+", "+xl[i]+" year: "+m(v)+"</title></circle>"})});
+ var sv=$("tcb-svg");sv.setAttribute("viewBox","0 0 "+W+" "+H);sv.innerHTML=o;
+ sv.setAttribute("aria-label","Cumulative cost of "+f.format(n)+" devices over 5 years. Windows "+sh(P[Y])+", Mac "+sh(M[Y])+".")}
+var PCI='<svg viewBox="0 0 64 48"><rect x="2" y="4" width="40" height="28" rx="2"/><path d="M14 42h16M22 32v10"/><rect x="47" y="4" width="14" height="38" rx="2"/><path d="M51 12h6M51 18h6"/></svg>',MACI='<svg viewBox="0 0 64 48"><rect x="10" y="8" width="44" height="30" rx="2"/><path d="M2 42h60"/></svg>';
+function panel(n){var a=calc(D.pc,n),b=calc(D.mac,n),d=a.t-b.t;
+ return'<div class="dk"><div><h3>Cumulative Cost Comparison</h3><h4>'+f.format(n)+' Devices over '+Y+' Years</h4><div class="it"><div>'+PCI+'<div><b>PC</b><span>'+m(a.t)+'</span></div></div><div>'+MACI+'<div><b>Mac</b><span>'+m(b.t)+'</span></div></div></div><p>'+(d>=0?"Total Savings: ":"Mac costs more by: ")+m(Math.abs(d))+'</p></div>'+
+ '<div><h3>Resale Value</h3><h4>Trade-in cost after 3rd year</h4><div class="it"><div>'+PCI+'<div><b>PC</b><span>'+m2(D.pc.deviceCost*D.pc.resale/100)+'</span></div></div><div>'+MACI+'<div><b>Mac</b><span>'+m2(D.mac.deviceCost*D.mac.resale/100)+'</span></div></div></div><div class="pt"><span>'+D.pc.resale+'% of the device cost</span><span>'+D.mac.resale+'% of the device cost</span></div></div></div>'}
+function cell(k,key,sfx,na){var v=D[k][key];return v===0&&na?"NA":m2(v)+(sfx?" "+sfx:"")}
+function table(){var rows=[["Device Cost","deviceCost","","",0],["Productivity Software","software","/ year Microsoft 365","/ year Microsoft 365",0],["Built-in Productivity Software","","","",0],["Hardware Implementation Cost","hwImpl","","",1],["Operating System","os","Windows 11 Pro","MacOS",0],["MDM","mdm","/ year","/ year / License",0],["Anti-Virus Software","antivirus","/ year","/ year",1],["Device Encryption Software","encryption","/ year Bitlocker","/ year",1],["Deployment","deployment","","",1],["Support Cost","engineerCost","","",0],["Energy Usage Cost","energy","/ year","/ year",0],["Productivity Loss Cost*","productivity","/ year","/ year",0]];
+ $("tcb-b").innerHTML=rows.map(function(r){var c;if(r[0]==="Built-in Productivity Software")c=["NA","Keynote, Pages &amp; Numbers"];else if(r[0]==="Support Cost")c=["pc","mac"].map(function(k){return m2(D[k].engineerCost)+" 1 Engineer for every "+D[k].perEng+" units"});else c=["pc","mac"].map(function(k,i){return cell(k,r[1],r[2+i],r[4])});
+  return"<tr><th scope=row>"+r[0]+"</th><td>"+c[0]+"</td><td>"+c[1]+"</td></tr>"}).join("")}
+function render(){$("tcb-dk").innerHTML=(S.sel==="all"?ALL:[+S.sel]).map(panel).join("");
+ [].forEach.call($("tcb-p").children,function(b){b.setAttribute("aria-pressed",b.dataset.n===String(S.sel))});chart()}
+$("tcb-p").onclick=function(e){if(e.target.dataset.n){S.sel=e.target.dataset.n;render()}};
+document.querySelector("#mac-tco .legend").onclick=function(e){var b=e.target.closest(".lg");if(!b)return;var k=b.dataset.s;if(S.vis[k]&&!S.vis[k==="mac"?"pc":"mac"])return;S.vis[k]=!S.vis[k];b.setAttribute("aria-pressed",S.vis[k]);chart()};
+var tm;window.addEventListener("resize",function(){clearTimeout(tm);tm=setTimeout(chart,120)});
+table();render()})();
+</script>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>

@@ -5,77 +5,106 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
+import type { LenisOptions } from "lenis";
+import { ReactLenis } from "lenis/react";
+import "lenis/dist/lenis.css";
 import { AnimatePresence, motion } from "motion/react";
-import React, { Suspense, useState } from "react";
+import type { Variants } from "motion/react";
+import React, { Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { AppleStyleDock } from "./components/AppleStyleDock";
 import CookieConsent from "./components/CookieConsent";
 
+/* =============================================================================
+ * PAGES: every page is its own file in the build (route-level code splitting).
+ *
+ * How it works: `React.lazy(() => import("./pages/X"))` tells the bundler to put page X, and the code only that page uses,
+ * in a separate file. The browser downloads that file the first time someone opens the route, not on the first visit to
+ * the site. Before this change only 4 pages were lazy; the other ~45 were imported at the top of this file, so all of
+ * them (plus gsap, lucide icons and so on) were packed into the first download, whichever page the visitor opened.
+ *
+ * Only what every page needs stays here: React, the router, the toasters, the preloader and the cookie banner.
+ * ========================================================================== */
 
-// ── Lazy pages (code-split for faster initial load) ──────────────────────────
+// Pages that are worth fetching in the background once the site is idle (see PREFETCH_ON_IDLE below)
+const loadSolutions = () => import("./pages/solutions/Solutions");
+const loadPartners = () => import("./pages/partners/Partners");
+const loadIndustries = () => import("./pages/industries/Industries");
+
 const Index = React.lazy(() => import("./pages/Index"));
 const About = React.lazy(() => import("./pages/About"));
 // const Blog = React.lazy(() => import("./pages/Blog"));
 const Contact = React.lazy(() => import("./pages/Contact"));
-const Careers = React.lazy(() => import("./pages/Careers"));
-
-// ── Eager pages (small, no benefit from lazy-loading) ───────────────────────
-import NotFound from "./pages/NotFound";
-import Privacy from "./pages/privacy";
-import TermsAndConditions from "./pages/TermsAndConditions";
+const Careers = React.lazy(() => import("./pages/company/Careers"));
+const Privacy = React.lazy(() => import("./pages/privacy"));
+const TermsAndConditions = React.lazy(() => import("./pages/TermsAndConditions"));
+const NotFound = React.lazy(() => import("./pages/NotFound"));
+const Gcc = React.lazy(() => import("./pages/partners/Gcc"));
 
 // Solutions
-import AVSolutions from "./pages/solutions/AVSolutions";
-import CloudSolutions from "./pages/solutions/CloudSolutions";
-import DeviceDeploymentMDM from "./pages/solutions/DeviceDeploymentMDM";
-import HRSolutions from "./pages/solutions/HRSolutions";
-import ITAssetDisposal from "./pages/solutions/ITAssetDisposal";
-import ITConsulting from "./pages/solutions/ITConsulting";
-import ITInfrastructure from "./pages/solutions/ITInfrastructure";
-import ManagedITServices from "./pages/solutions/ManagedITServices";
-import NetworkingSolutions from "./pages/solutions/NetworkingSolutions";
-import PaymentServices from "./pages/solutions/PaymentServices";
-import Solutions from "./pages/solutions/Solutions";
+const Solutions = React.lazy(loadSolutions);
+const AVSolutions = React.lazy(() => import("./pages/solutions/AVSolutions"));
+const CloudSolutions = React.lazy(() => import("./pages/solutions/CloudSolutions"));
+const DeviceDeploymentMDM = React.lazy(() => import("./pages/solutions/DeviceDeploymentMDM"));
+const HRSolutions = React.lazy(() => import("./pages/solutions/HRSolutions"));
+const ITAssetDisposal = React.lazy(() => import("./pages/solutions/ITAssetDisposal"));
+const ITConsulting = React.lazy(() => import("./pages/solutions/ITConsulting"));
+const ITInfrastructure = React.lazy(() => import("./pages/solutions/ITInfrastructure"));
+const ManagedITServices = React.lazy(() => import("./pages/solutions/ManagedITServices"));
+const NetworkingSolutions = React.lazy(() => import("./pages/solutions/NetworkingSolutions"));
+const PaymentServices = React.lazy(() => import("./pages/solutions/PaymentServices"));
 
 // Partners
-import Acer from "./pages/partners/Acer";
-import Adobe from "./pages/partners/Adobe";
-import Apple from "./pages/partners/Apple";
-import Asus from "./pages/partners/Asus";
-import Autodesk from "./pages/partners/Autodesk";
-import AWS from "./pages/partners/AWS";
-import Azure from "./pages/partners/Azure";
-import Cisco from "./pages/partners/Cisco";
-import Dell from "./pages/partners/Dell";
-import HP from "./pages/partners/HP";
-import JAMF from "./pages/partners/JAMF";
-import Lenovo from "./pages/partners/Lenovo";
-import Logitech from "./pages/partners/Logitech";
-import Microsoft from "./pages/partners/Microsoft";
-import Nvidia from "./pages/partners/Nvidia";
-import Partners from "./pages/partners/Partners";
-import Samsung from "./pages/partners/Samsung";
-import Unity from "./pages/partners/Unity";
-import UnrealEngine from "./pages/partners/UnrealEngine";
-import Yubico from "./pages/partners/Yubico";
-import Fortinet from "./pages/partners/Fortinet";
-import Bentley from "./pages/partners/Bentley";
-
-import Gcc from "./pages/partners/Gcc";
+const Partners = React.lazy(loadPartners);
+const Acer = React.lazy(() => import("./pages/partners/Acer"));
+const Adobe = React.lazy(() => import("./pages/partners/Adobe"));
+const Apple = React.lazy(() => import("./pages/partners/Apple"));
+const Asus = React.lazy(() => import("./pages/partners/Asus"));
+const Autodesk = React.lazy(() => import("./pages/partners/Autodesk"));
+const AWS = React.lazy(() => import("./pages/partners/AWS"));
+const Azure = React.lazy(() => import("./pages/partners/Azure"));
+const Bentley = React.lazy(() => import("./pages/partners/Bentley"));
+const Cisco = React.lazy(() => import("./pages/partners/Cisco"));
+const Dell = React.lazy(() => import("./pages/partners/Dell"));
+const Fortinet = React.lazy(() => import("./pages/partners/Fortinet"));
+const Paloalto = React.lazy(() => import("./pages/partners/Paloalto"));
+const HP = React.lazy(() => import("./pages/partners/HP"));
+const JAMF = React.lazy(() => import("./pages/partners/JAMF"));
+const Lenovo = React.lazy(() => import("./pages/partners/Lenovo"));
+const Logitech = React.lazy(() => import("./pages/partners/Logitech"));
+const Microsoft = React.lazy(() => import("./pages/partners/Microsoft"));
+const Nvidia = React.lazy(() => import("./pages/partners/Nvidia"));
+const Samsung = React.lazy(() => import("./pages/partners/Samsung"));
+const Unity = React.lazy(() => import("./pages/partners/Unity"));
+const UnrealEngine = React.lazy(() => import("./pages/partners/UnrealEngine"));
+const Yubico = React.lazy(() => import("./pages/partners/Yubico"));
 
 // Industries
-import AEC from "./pages/industries/AEC";
-import ARVRMRXR from "./pages/industries/ARVRMRXR";
-import Education from "./pages/industries/Education";
-import Government from "./pages/industries/Government";
-import HealthcarePharma from "./pages/industries/HealthcarePharma";
-import Industries from "./pages/industries/Industries";
-import ITITESInfra from "./pages/industries/ITITESInfra";
-import ManufacturingAutomotive from "./pages/industries/ManufacturingAutomotive";
-import MediaEntertainment from "./pages/industries/MediaEntertainment";
+const Industries = React.lazy(loadIndustries);
+const AEC = React.lazy(() => import("./pages/industries/AEC"));
+const ARVRMRXR = React.lazy(() => import("./pages/industries/ARVRMRXR"));
+const Education = React.lazy(() => import("./pages/industries/Education"));
+const Government = React.lazy(() => import("./pages/industries/Government"));
+const HealthcarePharma = React.lazy(() => import("./pages/industries/HealthcarePharma"));
+const ITITESInfra = React.lazy(() => import("./pages/industries/ITITESInfra"));
+const ManufacturingAutomotive = React.lazy(() => import("./pages/industries/ManufacturingAutomotive"));
+const MediaEntertainment = React.lazy(() => import("./pages/industries/MediaEntertainment"));
+
+// Company
+const Resources = React.lazy(() => import("./pages/company/Resources"));
+const Calculator = React.lazy(() => import("./pages/company/Calculator"));
+const Newsroom = React.lazy(() => import("./pages/company/Newsroom"));
+const Milestones = React.lazy(() => import("./pages/company/Milestones"));
+const Events = React.lazy(() => import("./pages/company/Events"));
+
+
+
+/* Pages fetched quietly after the site has loaded and gone idle, so the main menu destinations open instantly.
+   Everything else is fetched only when a visitor opens it. Set this to [] to fetch nothing in advance. It is skipped
+   automatically for visitors on Data Saver or a 2G connection. */
+const PREFETCH_ON_IDLE: Array<() => Promise<unknown>> = [loadSolutions, loadPartners, loadIndustries];
 
 // ── Page transition variants ─────────────────────────────────────────────────
-const pageVariants = {
+const pageVariants: Variants = {
   initial: { opacity: 0, y: 10 },
   animate: {
     opacity: 1,
@@ -92,6 +121,10 @@ const pageVariants = {
 /**
  * Wraps every route's content with a fade+slide transition.
  * Must live inside <BrowserRouter> so it can call useLocation().
+ *
+ * With `future={{ v7_startTransition: true }}` on the router (see App), a navigation to a page that is still downloading
+ * keeps the CURRENT page on screen until the new one is ready. Only then does `location` change, so the exit and enter
+ * animations play on real content instead of an empty screen.
  */
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -106,7 +139,9 @@ const AnimatedRoutes = () => {
         animate="animate"
         exit="exit"
       >
-        <Suspense fallback={null}>
+        {/* Only visible on the very first load (and in browsers without transitions). Holds the page height so the footer
+            does not jump while the first page downloads. */}
+        <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>
 
           <Routes location={location}>
             <Route path="/" element={<Index />} />
@@ -175,6 +210,9 @@ const AnimatedRoutes = () => {
             <Route path="/partners/aws" element={<AWS />} />
             <Route path="/partners/azure" element={<Azure />} />
             <Route path="/partners/fortinet" element={<Fortinet />} />
+             <Route path="/partners/Paloalto" element={<Paloalto />} />
+            {/* The new navbar links to /partners/bentley (built from the brand name). The old address keeps working. */}
+            <Route path="/partners/bentley" element={<Bentley />} />
             <Route path="/partners/bentley_systems" element={<Bentley />} />
 
             {/* Industries */}
@@ -188,6 +226,25 @@ const AnimatedRoutes = () => {
             <Route path="/industries/manufacturing-automotive" element={<ManufacturingAutomotive />} />
             <Route path="/industries/education" element={<Education />} />
 
+            {/* Company */}
+            <Route path="/company/about" element={<About />} />
+            <Route path="/company/careers" element={<Careers />} />
+            <Route path="/company/resources" element={<Resources />} />
+            <Route path="/company/newsroom" element={<Newsroom />} />
+            <Route path="/company/tco-calculator" element={<Calculator />} />
+            <Route path="/company/milestones" element={<Milestones />} />
+            <Route path="/company/events" element={<Events />} />
+            <Route path="/company/contact" element={<Contact />} />
+
+            {/* Old addresses forward to the new ones */}
+            <Route path="/about" element={<Navigate to="/company/about" replace />} />
+            <Route path="/about-us" element={<Navigate to="/company/about" replace />} />
+            <Route path="/careers" element={<Navigate to="/company/careers" replace />} />
+            <Route path="/resources" element={<Navigate to="/company/resources" replace />} />
+            <Route path="/newsroom" element={<Navigate to="/company/newsroom" replace />} />
+            <Route path="/tco-calculator" element={<Navigate to="/company/tco-calculator" replace />} />
+            <Route path="/milestones" element={<Navigate to="/company/milestones" replace />} />
+            <Route path="/events" element={<Navigate to="/company/events" replace />} />
 
             {/* Catch-all */}
             <Route path="*" element={<NotFound />} />
@@ -198,13 +255,43 @@ const AnimatedRoutes = () => {
   );
 };
 
+// ── Smooth scrolling (Lenis) ─────────────────────────────────────────────────
+// Defined outside the component so the Lenis instance is not rebuilt on every render.
+const LENIS_OPTIONS: LenisOptions = {
+  autoRaf: true, // Lenis runs its own animation loop
+  lerp: 0.1, // lower = smoother and slower to settle, higher = snappier
+  anchors: true, // smooth scroll for #section links
+  allowNestedScroll: true, // menus, drawers, tables with their own scrollbar keep scrolling
+  stopInertiaOnNavigate: true, // a link click stops leftover momentum on the next page
+  // Leave the wheel alone while a dialog or menu has locked the page
+  virtualScroll: () =>
+    !document.body.hasAttribute("data-scroll-locked") && document.body.style.overflow !== "hidden",
+};
+
 // ── Root app ─────────────────────────────────────────────────────────────────
 const queryClient = new QueryClient();
 
+type NetworkInfo = { saveData?: boolean; effectiveType?: string };
+
 const App = () => {
   const [preloaderDone, setPreloaderDone] = useState(
-  () => typeof window !== "undefined" && sessionStorage.getItem("preloaderSeen") === "1"
-);
+    () => typeof window !== "undefined" && sessionStorage.getItem("preloaderSeen") === "1"
+  );
+
+  // Once the preloader is gone and the browser is idle, quietly fetch the main hub pages (see PREFETCH_ON_IDLE).
+  useEffect(() => {
+    if (!preloaderDone || PREFETCH_ON_IDLE.length === 0) return undefined;
+    const net = (navigator as Navigator & { connection?: NetworkInfo }).connection;
+    if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType ?? "")) return undefined;
+
+    const run = () => PREFETCH_ON_IDLE.forEach((load) => { load().catch(() => undefined); });
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(run, { timeout: 5000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(run, 3000); // Safari has no requestIdleCallback
+    return () => window.clearTimeout(id);
+  }, [preloaderDone]);
 
   return (
     <>
@@ -217,15 +304,20 @@ const App = () => {
         <Preloader onComplete={() => { sessionStorage.setItem("preloaderSeen", "1"); setPreloaderDone(true); }} />
       )}
 
+      {/* Starts after the preloader, so the page cannot scroll behind it. Touch scrolling stays native,
+          and visitors who prefer reduced motion get no smoothing (Lenis default). */}
+      {preloaderDone && <ReactLenis root options={LENIS_OPTIONS} />}
+
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
+          {/* v7_startTransition: keep the current page on screen while the next one downloads (needs react-router 6.13+) */}
+          <BrowserRouter future={{ v7_startTransition: true }}>
             <Analytics />
             <SpeedInsights />
             <AnimatedRoutes />
-            <AppleStyleDock />
+            {/* AppleStyleDock (the island at the bottom) removed. To bring it back: import it and render <AppleStyleDock /> here. */}
             <CookieConsent />
           </BrowserRouter>
         </TooltipProvider>

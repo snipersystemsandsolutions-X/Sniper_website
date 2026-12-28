@@ -1,21 +1,20 @@
 import { Layout } from "@/components/Layout";
 import SEO from "@/components/SEO";
 import OrbitingCirclesGlobe from "@/components/ui/orbiting-circles-02";
-import { FloatingPaths } from "@/components/ui/background-paths";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, CheckCircle, ChevronDown, ChevronLeft, ChevronRight, Clock, Lightbulb, Shield, Zap } from "lucide-react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
+
+const Lottie = lazy(() => import("@/components/boyworking"));
 
 import appleBusinessBlk from "@/assets/Apple_business_partner_blk.webp";
 import appleEduBlk from "@/assets/Apple_Premium_Edu_Partner_blk.webp";
 import bentleyLogo from "@/assets/Bentley/bentley_logo.webp";
 
-import Lottie from "@/components/boyworking";
-import Lottiee from "@/components/morphing";
 import { StarfieldBackground } from "@/components/StarfieldBackground";
 
 
@@ -77,28 +76,6 @@ const AnimatedCounter = ({ target, suffix = "" }: { target: string; suffix?: str
 };
 
 // ---- Parallax Image ----
-const ParallaxImage = ({ src, alt, className }: { src: string; alt: string; className?: string }) => {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    const img = imgRef.current;
-    if (!wrap || !img) return;
-    const tween = gsap.fromTo(img, { yPercent: -8 }, {
-      yPercent: 8,
-      ease: "none",
-      scrollTrigger: { trigger: wrap, start: "top bottom", end: "bottom top", scrub: true },
-    });
-    return () => { tween.scrollTrigger?.kill(); tween.kill(); };
-  }, []);
-
-  return (
-    <div ref={wrapRef} className={`overflow-hidden ${className ?? ""}`}>
-      <img ref={imgRef} src={src} alt={alt} className="w-full h-full object-cover scale-110 will-change-transform" />
-    </div>
-  );
-};
 
 // ---- Marquee Ticker ----
 const MarqueeTicker = ({ items }: { items: string[] }) => {
@@ -173,28 +150,6 @@ const MarqueeTicker = ({ items }: { items: string[] }) => {
 };
 
 // ---- Magnetic Button ----
-const MagneticLink = ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => {
-  const btnRef = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    const btn = btnRef.current;
-    if (!btn) return;
-    const onMove = (e: MouseEvent) => {
-      const rect = btn.getBoundingClientRect();
-      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.35;
-      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.35;
-      gsap.to(btn, { x: dx, y: dy, duration: 0.4, ease: "power2.out" });
-    };
-    const onLeave = () => gsap.to(btn, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1,0.5)" });
-    btn.addEventListener("mousemove", onMove);
-    btn.addEventListener("mouseleave", onLeave);
-    return () => { btn.removeEventListener("mousemove", onMove); btn.removeEventListener("mouseleave", onLeave); };
-  }, []);
-  return (
-    <a ref={btnRef as any} href={to} className={`will-change-transform ${className ?? ""}`}>
-      {children}
-    </a>
-  );
-};
 
 
 // ========================================================
@@ -272,7 +227,7 @@ const BannerSliderSection = () => {
               {banners.map((banner, index) => (
                 <div key={index} className="min-w-full">
                   <div className="relative bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden h-[350px] sm:h-[400px] md:h-[500px] lg:h-[600px]">
-                    <img src={banner.image} alt={banner.title} className="w-full h-full object-cover" />
+                    <img loading="lazy" decoding="async" src={banner.image} alt={banner.title} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
                     <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-6 md:p-8 lg:p-12 xl:p-16">
                       <div className="max-w-3xl">
@@ -355,13 +310,11 @@ const logoCompanies = [
 const NewTopHeroSection = () => {
   const outerRef = useRef<HTMLDivElement>(null);
   const innerGridRef = useRef<HTMLDivElement>(null);
-  const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
     const onScroll = () => {
       const outer = outerRef.current;
       const innerGrid = innerGridRef.current;
-      setScrollY(window.scrollY);
       if (!outer || !innerGrid) return;
       const outerTop = outer.getBoundingClientRect().top;
       const scrolled = -outerTop;
@@ -433,7 +386,7 @@ const NewTopHeroSection = () => {
                 className="aspect-square rounded-2xl flex items-center justify-center p-3"
                 style={{ background: "#ffffff", boxShadow: "0 2px 12px rgba(0,0,0,0.06)", border: "1px solid rgba(0,0,0,0.05)", transform: `translateY(${i % 2 === 0 ? "0px" : "6px"})` }}
               >
-                <img
+                <img loading="lazy" decoding="async"
                   src={company.logo}
                   alt={company.name}
                   width={company.w}
@@ -454,11 +407,6 @@ const NewTopHeroSection = () => {
       {/* ─── DESKTOP LAYOUT (>= lg) ─────────────────────────────────────── */}
       <div ref={outerRef} className="hidden lg:block" style={{ height: "calc(100vh + 600px)" }}>
         <div style={{ position: "sticky", top: 1, height: "100vh", overflow: "hidden", display: "flex", alignItems: "center", backgroundColor: "#ffffff" }}>
-          {/* Background paths at bottom left */}
-          <div className="absolute bottom-0 left-0 w-1/2 h-1/2 pointer-events-none opacity-40">
-            <FloatingPaths position={1} />
-            <FloatingPaths position={-1} />
-          </div>
           <div style={{ width: "100%", maxWidth: "1380px", margin: "0 auto", padding: "0 28px", position: "relative", zIndex: 1 }}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
               <div className="order-2 lg:order-1 space-y-6">
@@ -495,7 +443,7 @@ const NewTopHeroSection = () => {
                           aria-label={company.name}
                           className="aspect-square bg-white rounded-xl flex items-center justify-center p-3 hover:bg-gray-100 hover:scale-105 transition-all duration-200 cursor-pointer group relative"
                         >
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={company.logo}
                             alt={company.name}
                             width={company.w}
@@ -813,7 +761,7 @@ const ClientTypesSection = ({ clientTypes }: { clientTypes: any[] }) => {
           <motion.div className="flex" animate={{ x: `-${activeIndex * 100}%` }} transition={{ type: "spring", stiffness: 300, damping: 30 }}>
             {clientTypes.map((client, index) => (
               <div key={index} className="min-w-full bg-white rounded-2xl overflow-hidden">
-                <img src={client.image} alt={client.title} className="w-full h-56 object-cover" />
+                <img loading="lazy" decoding="async" src={client.image} alt={client.title} className="w-full h-56 object-cover" />
                 <div className="h-14 flex items-center justify-center px-4">
                   <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wider text-center">{client.title}</h3>
                 </div>
@@ -845,7 +793,7 @@ const ClientTypesSection = ({ clientTypes }: { clientTypes: any[] }) => {
         <div className="w-1/2 px-12 xl:px-20 py-20 space-y-6" ref={rightRef}>
           {clientTypes.map((client, index) => (
             <motion.div key={index} className="bg-white rounded-xl overflow-hidden" initial={{ opacity: 0, y: 50 }} animate={rightInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: index * 0.1 }}>
-              <img
+              <img loading="lazy" decoding="async"
                 src={client.image}
                 alt={client.title}
                 draggable="false"
@@ -931,7 +879,7 @@ const PartnersGrid = ({ partners, partnersInView }: { partners: any[]; partnersI
             minHeight: "120px"
           }}
         >
-          <img
+          <img loading="lazy" decoding="async"
             src={partner.logo}
             alt={partner.name}
             className="object-contain transition-all duration-300 group-hover:scale-110"
@@ -982,7 +930,21 @@ const SolutionCard = ({ solution, index }: { solution: any; index: number }) => 
 // ========================================================
 // MAIN INDEX PAGE
 // ========================================================
+const DESKTOP = "(min-width: 1024px)";
+const useIsDesktop = () => {
+  const [match, setMatch] = useState(() => typeof window !== "undefined" && window.matchMedia(DESKTOP).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP);
+    const update = () => setMatch(mq.matches);
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
+  return match;
+};
+
 const Index = () => {
+  const isDesktop = useIsDesktop();
   const [showScrollTop, setShowScrollTop] = useState(false);
   // Jotform Chatbot
   useEffect(() => {
@@ -995,7 +957,7 @@ const Index = () => {
 
   useEffect(() => {
     const handleScroll = () => setShowScrollTop(window.scrollY > 300);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -1251,7 +1213,7 @@ const Index = () => {
 
           <motion.div initial={{ opacity: 0 }} animate={heroInView ? { opacity: 1 } : {}} transition={{ duration: 1, delay: 0.6 }} style={{ marginTop: '16px', flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <div style={{ width: '100%', maxWidth: '360px', height: '100%', minHeight: 0 }}>
-              <OrbitingCirclesGlobe mobile={true} />
+              {!isDesktop && <OrbitingCirclesGlobe mobile={true} />}
             </div>
           </motion.div>
         </div>
@@ -1313,7 +1275,7 @@ const Index = () => {
             transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
             style={{ width: '52%', height: '100%', position: 'relative', zIndex: 5 }}
           >
-            <OrbitingCirclesGlobe mobile={false} />
+            {isDesktop && <OrbitingCirclesGlobe mobile={false} />}
           </motion.div>
         </div>
 
@@ -1332,10 +1294,7 @@ const Index = () => {
       {/* 4. ABOUT SECTION */}
       <section className="bg-white py-12 sm:py-16 md:py-20 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10 lg:gap-12 items-center" ref={aboutRef}>
-            <motion.div className="flex items-center justify-center h-64 sm:h-72 md:h-80 lg:h-96" initial={{ opacity: 0, x: -40 }} animate={aboutInView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}>
-              <Lottiee />
-            </motion.div>
+          <div ref={aboutRef}>
             <motion.div className="space-y-6 sm:space-y-8" initial={{ opacity: 0, x: 40 }} animate={aboutInView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}>
               <div className="space-y-4 sm:space-y-6">
                 <p className="text-lg sm:text-xl lg:text-2xl text-gray-800 leading-relaxed">Since 2009, Sniper Systems and Solutions Pvt. Ltd. has been at the forefront of delivering state-of-the-art IT solutions to businesses across India.</p>
@@ -1395,7 +1354,7 @@ const Index = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10 lg:gap-12 xl:gap-16 mb-12 sm:mb-16 md:mb-20">
             <motion.div className="flex items-center justify-center h-64 sm:h-72 md:h-80 lg:h-96" initial={{ opacity: 0, y: 30 }} animate={statsInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}>
-              <Lottie />
+              {statsInView && <Suspense fallback={null}><Lottie /></Suspense>}
             </motion.div>
             <motion.div className="space-y-4 sm:space-y-6" initial={{ opacity: 0, y: 30 }} animate={statsInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}>
               <p className="text-base sm:text-lg text-gray-800 leading-relaxed">We build solutions that make a difference, and we take pride in doing it. <strong>Sniper Systems and Solutions Pvt. Ltd.</strong> is a dedicated team of experts ready to tackle the most complex IT challenges for businesses.</p>
